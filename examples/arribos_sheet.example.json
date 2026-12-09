@@ -1,0 +1,59 @@
+{
+ "source": "Hoja de seguimiento de ejemplo (Google Sheet <YOUR_SHEET_ID>), pestaña Sheet1, lectura de ejemplo",
+ "vessels": {
+  "MV SAMPLE STAR": {
+   "destinos": [
+    "SHANGHAI"
+   ],
+   "etas": [
+    "04-12-2026"
+   ]
+  },
+  "MV EXAMPLE WAVE": {
+   "destinos": [
+    "NANSHA"
+   ],
+   "etas": [
+    "12-12-2026"
+   ]
+  },
+  "MV DEMO HORIZON": {
+   "destinos": [
+    "SHANGHAI"
+   ],
+   "etas": [
+    "15-12-2026"
+   ]
+  },
+  "MV TEMPLATE BAY": {
+   "destinos": [
+    "HONG KONG"
+   ],
+   "etas": [
+    "20-12-2026"
+   ]
+  },
+  "MV FICTITIOUS WIND": {
+   "destinos": [
+    "TIANJIN"
+   ],
+   "etas": [
+    "29-12-2026"
+   ]
+  },
+  "MV MOCK OCEAN": {
+   "destinos": [
+    "SHANGHAI"
+   ],
+   "etas": []
+  }
+ },
+ "airlines": {
+  "DEMO AIR CARGO": [
+   "13-12-2026"
+  ],
+  "SAMPLE AIRLINES": [
+   "02-12-2026"
+  ]
+ }
+}

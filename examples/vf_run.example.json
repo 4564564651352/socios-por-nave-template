@@ -1,0 +1,37 @@
+[
+ {
+  "vessel": "MV SAMPLE STAR",
+  "imo": 9000001,
+  "eta_vesselfinder": "2026-12-04T06:00",
+  "eta_port": "Shanghai, China",
+  "notes": ""
+ },
+ {
+  "vessel": "MV EXAMPLE WAVE",
+  "imo": 9000002,
+  "eta_vesselfinder": "2026-12-11T08:00",
+  "eta_port": "Nansha, China",
+  "notes": ""
+ },
+ {
+  "vessel": "MV DEMO HORIZON",
+  "imo": 9000003,
+  "eta_vesselfinder": "2026-12-16T03:00",
+  "eta_port": "Yangshan Deep-Water, China (Shanghai)",
+  "notes": ""
+ },
+ {
+  "vessel": "MV PLACEHOLDER ONE",
+  "imo": 9000005,
+  "eta_vesselfinder": "2026-12-23T12:00",
+  "eta_port": "Yantian, China (Shenzhen)",
+  "notes": ""
+ },
+ {
+  "vessel": "MV FICTITIOUS WIND",
+  "imo": 9000006,
+  "eta_vesselfinder": "2026-12-26T10:00",
+  "eta_port": "Qingdao, China",
+  "notes": "Puerto VF en China pero no Sur de China/Shanghai."
+ }
+]
