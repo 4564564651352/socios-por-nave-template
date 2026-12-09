@@ -1,0 +1,95 @@
+[
+ {
+  "vessel": "MV SAMPLE STAR",
+  "imo": 9000001,
+  "eta_vesselfinder": "2026-12-04T06:00",
+  "eta_port": "Shanghai, China",
+  "position_received": "2 hours ago",
+  "last_port": "Puerto de origen de ejemplo",
+  "notes": "",
+  "page_url": "https://www.vesselfinder.com/vessels/details/9000001",
+  "checked_at": "2026-12-09T09:00:00+08:00",
+  "source": "WebFetch vesselfinder.com/vessels/details/<IMO>",
+  "vf_port_class": "south_shanghai",
+  "vf_usable": true,
+  "vf_unusable_reason": null,
+  "in_arribos_sheet": true,
+  "arribos_etas": [
+   "04-12-2026"
+  ]
+ },
+ {
+  "vessel": "MV EXAMPLE WAVE",
+  "imo": 9000002,
+  "eta_vesselfinder": "2026-12-11T08:00",
+  "eta_port": "Nansha, China",
+  "position_received": "2 hours ago",
+  "last_port": "Puerto de origen de ejemplo",
+  "notes": "",
+  "page_url": "https://www.vesselfinder.com/vessels/details/9000002",
+  "checked_at": "2026-12-09T09:00:00+08:00",
+  "source": "WebFetch vesselfinder.com/vessels/details/<IMO>",
+  "vf_port_class": "south_shanghai",
+  "vf_usable": true,
+  "vf_unusable_reason": null,
+  "in_arribos_sheet": true,
+  "arribos_etas": [
+   "12-12-2026"
+  ]
+ },
+ {
+  "vessel": "MV DEMO HORIZON",
+  "imo": 9000003,
+  "eta_vesselfinder": "2026-12-16T03:00",
+  "eta_port": "Yangshan Deep-Water, China (Shanghai)",
+  "position_received": "2 hours ago",
+  "last_port": "Puerto de origen de ejemplo",
+  "notes": "",
+  "page_url": "https://www.vesselfinder.com/vessels/details/9000003",
+  "checked_at": "2026-12-09T09:00:00+08:00",
+  "source": "WebFetch vesselfinder.com/vessels/details/<IMO>",
+  "vf_port_class": "south_shanghai",
+  "vf_usable": true,
+  "vf_unusable_reason": null,
+  "in_arribos_sheet": true,
+  "arribos_etas": [
+   "15-12-2026"
+  ]
+ },
+ {
+  "vessel": "MV PLACEHOLDER ONE",
+  "imo": 9000005,
+  "eta_vesselfinder": "2026-12-23T12:00",
+  "eta_port": "Yantian, China (Shenzhen)",
+  "position_received": "2 hours ago",
+  "last_port": "Puerto de origen de ejemplo",
+  "notes": "",
+  "page_url": "https://www.vesselfinder.com/vessels/details/9000005",
+  "checked_at": "2026-12-09T09:00:00+08:00",
+  "source": "WebFetch vesselfinder.com/vessels/details/<IMO>",
+  "vf_port_class": "south_shanghai",
+  "vf_usable": true,
+  "vf_unusable_reason": null,
+  "in_arribos_sheet": false,
+  "arribos_etas": []
+ },
+ {
+  "vessel": "MV FICTITIOUS WIND",
+  "imo": 9000006,
+  "eta_vesselfinder": "2026-12-26T10:00",
+  "eta_port": "Qingdao, China",
+  "position_received": "2 hours ago",
+  "last_port": "Puerto de origen de ejemplo",
+  "notes": "Puerto VF en China pero no Sur de China/Shanghai.",
+  "page_url": "https://www.vesselfinder.com/vessels/details/9000006",
+  "checked_at": "2026-12-09T09:00:00+08:00",
+  "source": "WebFetch vesselfinder.com/vessels/details/<IMO>",
+  "vf_port_class": "other_china",
+  "vf_usable": false,
+  "vf_unusable_reason": "puerto VF en China pero no Sur de China/Shanghai",
+  "in_arribos_sheet": true,
+  "arribos_etas": [
+   "29-12-2026"
+  ]
+ }
+]

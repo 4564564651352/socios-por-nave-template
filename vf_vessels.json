@@ -1,0 +1,42 @@
+[
+ {
+  "vessel": "MV Sample Star",
+  "imo": 9000001,
+  "prefer_port": "Shanghai"
+ },
+ {
+  "vessel": "MV Example Wave",
+  "imo": 9000002,
+  "prefer_port": "Nansha"
+ },
+ {
+  "vessel": "MV Demo Horizon",
+  "imo": 9000003,
+  "prefer_port": "Shanghai"
+ },
+ {
+  "vessel": "MV Template Bay",
+  "imo": 9000004,
+  "prefer_port": "Hong Kong"
+ },
+ {
+  "vessel": "MV Placeholder One",
+  "imo": 9000005,
+  "prefer_port": "Shenzhen"
+ },
+ {
+  "vessel": "MV Fictitious Wind",
+  "imo": 9000006,
+  "prefer_port": "Tianjin"
+ },
+ {
+  "vessel": "MV Showcase Pearl",
+  "imo": 9000007,
+  "prefer_port": "Guangzhou"
+ },
+ {
+  "vessel": "MV Mock Ocean",
+  "imo": 9000008,
+  "prefer_port": "Shanghai"
+ }
+]
