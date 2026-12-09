@@ -1,0 +1,17 @@
+# Secretos
+.env
+*.env
+!.env.example
+
+# Respaldos y logs generados por los scripts
+*.bak
+*.bak.*
+*.log
+
+# Python
+__pycache__/
+*.pyc
+
+# Sistema
+.DS_Store
+Thumbs.db

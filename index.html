@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Cerezas 2026-27 · Exportadores por nave</title>
+<!-- Librerías servidas desde este mismo servidor (antes CDN jsdelivr/sheetjs, bloqueados en algunas redes/VPN de Windows) -->
+<script src="./vendor/chart.umd.min.js?v=20261208"></script>
+<script src="./vendor/xlsx.full.min.js?v=20261208"></script>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0f1218;color:#e6e9ef;padding:20px}
+h1{font-size:22px;margin:0 0 16px}
+h2{font-size:16px;margin:20px 0 8px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+label{font-size:11px;color:#8b93a5;display:flex;flex-direction:column;gap:3px}
+select{background:#1a1f2b;color:#e6e9ef;border:1px solid #2a3142;border-radius:6px;padding:6px;min-width:140px}
+.cards{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.card{background:#1a1f2b;border:1px solid #2a3142;border-radius:10px;padding:12px 18px;min-width:130px}
+.card b{display:block;font-size:24px;color:#ff5d73}
+.card span{font-size:12px;color:#8b93a5}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0 20px}
+@media(max-width:960px){.charts{grid-template-columns:1fr}}
+.chart-box{background:#1a1f2b;border:1px solid #2a3142;border-radius:12px;padding:14px 16px}
+.chart-box h3{margin:0 0 10px;font-size:14px;font-weight:600;color:#c9d0dc}
+.chart-wrap{position:relative;height:320px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid #2a3142;text-align:left}
+th{color:#8b93a5;font-weight:600}
+td.n,th.n{text-align:right}
+tr.r{cursor:pointer}tr.r:hover{background:#1a1f2b}
+#ficha{background:#1a1f2b;border:1px solid #2a3142;border-radius:10px;padding:12px;display:none;margin-bottom:8px}
+button{background:#2a3142;color:#e6e9ef;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;align-self:flex-end}
+button:hover{background:#364057}
+.diff-ok{color:#3dd68c}.diff-warn{color:#f5a524}.diff-bad{color:#ff5d73}.diff-na{color:#8b93a5}
+.eta-meta{font-size:11px;color:#8b93a5}
+.hint{font-size:11px;color:#8b93a5;margin:0 0 12px}
+.llegadas{background:#1a1f2b;border:1px solid #2a3142;border-radius:12px;padding:14px 16px;margin:0 0 20px}
+.llegadas h2{margin:0 0 4px;font-size:16px}
+.llegadas-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}
+.llegada-group{background:#0f1218;border:1px solid #2a3142;border-radius:10px;padding:10px 12px}
+.llegada-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.llegada-head b{font-size:13px;color:#c9d0dc}
+.llegada-head span{font-size:11px;color:#8b93a5}
+.llegada-group ul{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto}
+.llegada-group li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #2a3142;font-size:12px}
+.llegada-group li:last-child{border-bottom:0}
+.llegada-group .meta{color:#8b93a5;font-size:11px;text-align:right;white-space:nowrap}
+.llegada-empty{color:#8b93a5;font-size:12px}
+.eta-src{display:inline-block;font-size:9px;line-height:1;padding:2px 4px;border-radius:4px;border:1px solid #3a4358;color:#aeb6c6;vertical-align:1px}
+.eta-src-vesselfinder{border-color:#2f6fd6;color:#7fb0ff}
+.eta-src-arribos{border-color:#b8862a;color:#f5c26b}
+.eta-src-fullcargo{border-color:#4b5568;color:#9aa3b5}
+
+.insp-ok{color:#3dd68c;font-weight:600}.insp-pend{color:#ff5d73;font-weight:600}
+.insp-pill{display:inline-block;min-width:1.5em;text-align:center}
+
+.notice{background:#3a2a12;border:1px solid #f5a524;color:#ffd28a;border-radius:8px;padding:8px 12px;font-size:12px;margin:0 0 12px}
+.chart-missing{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#f5a524;font-size:13px;padding:16px;border:1px dashed #f5a524;border-radius:8px}
+.table-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+img,canvas{max-width:100%}
+@media(max-width:600px){
+ body{padding:12px}
+ h1{font-size:19px}
+ .filters label{flex:1 1 140px}
+ select{min-width:0;width:100%;font-size:16px}
+ .card{flex:1 1 130px;padding:10px 12px}
+ .card b{font-size:20px}
+ .chart-wrap{height:280px}
+ table{font-size:12px}
+ th,td{padding:6px 7px}
+}
+</style>
+</head>
+<body>
+<h1>Cerezas 2026-27 · Exportadores por nave</h1>
+<div class="notice sample-banner" style="display:block">PLANTILLA · DATOS DE EJEMPLO FICTICIOS (exportadores, importadores, naves y contenedores inventados) · TEMPLATE · FICTITIOUS SAMPLE DATA</div>
+<p class="hint">Filtros ARRIBOS 2026-27 · contenedores = cajas ÷ 3.500 · inspección por STATUS ARRIBOS · gráficos clickeables</p>
+<div id="notice" class="notice" style="display:none"></div>
+<div class="filters" id="filters"></div>
+<div class="cards" id="cards"></div>
+<div class="llegadas" id="llegadas"></div>
+<div class="charts">
+  <div class="chart-box">
+    <h3>Volumen de cada exportador por barco (contenedores)</h3>
+    <div class="chart-wrap"><canvas id="chartVessel"></canvas></div>
+  </div>
+  <div class="chart-box">
+    <h3 id="chartVarietyTitle">Contenedores (aproximado)</h3>
+    <div class="chart-wrap"><canvas id="chartVariety"></canvas></div>
+  </div>
+</div>
+<div id="ficha"></div>
+<h2>Resumen por exportador <small style="color:#8b93a5">(clic para ver ficha)</small></h2>
+<div class="table-scroll"><table id="porSocio"></table></div>
+<h2>Contenedores por cliente (importador) <small style="color:#8b93a5">· lista ARRIBOS · STATUS</small></h2>
+<p class="hint" id="porClienteHint">CTR = cada CONTAINER # en ARRIBOS · <span class="insp-ok">verde = inspeccionado</span> · <span class="insp-pend">rojo = no inspeccionado</span></p>
+<div class="table-scroll"><table id="porCliente"></table></div>
+<h2>Envíos</h2>
+<button onclick="downloadXLS()" style="background:#ef4444;color:#fff;border:none;padding:8px 14px;border-radius:6px;margin-bottom:10px;cursor:pointer">Descargar XLS filtrado</button>
+<div class="table-scroll"><table id="detalle"></table></div>
+<script>
+const F=[["via","Vía"],["destino","Destino"],["exporter","Exportador"],["importer","Importador"],["fruit","Fruta"],["variety","Variedad"],["week","Semana"],["vessel","Barco"]];
+// === LISTAS DE SOCIOS (EJEMPLO) ===
+// Reemplaza estos nombres por los de tus exportadores e importadores (tal como aparecen en tu hoja de seguimiento).
+// GRUPO_DEMO muestra cómo unir variantes de un mismo exportador bajo un solo nombre.
+const GRUPO_DEMO="GRUPO DEMO / PRODUCTOR DEMO G";
+const ARRIBOS_EXPORTERS=["EXPORTADORA EJEMPLO A","EXPORTADORA EJEMPLO B","EXPORTADORA EJEMPLO C","PRODUCTOR DEMO 1","PRODUCTOR DEMO 2","PRODUCTOR DEMO 3","PRODUCTOR DEMO 4","PRODUCTOR DEMO 5",GRUPO_DEMO,"EXPORTADORA DEMO H SPA"];
+const EXPORTER_LABELS={"EXPORTADORA DEMO H SPA":"DEMO H"};
+const EXPORTER_ALIASES={"GRUPO DEMO":GRUPO_DEMO,"PRODUCTOR DEMO G":GRUPO_DEMO,"AGRICOLA DEMO G":GRUPO_DEMO};
+const ARRIBOS_IMPORTERS=["IMPORTADOR DEMO 01","IMPORTADOR DEMO 02","IMPORTADOR DEMO 03","IMPORTADOR DEMO 04","IMPORTADOR DEMO 05","IMPORTADOR DEMO 06","IMPORTADOR DEMO 07","IMPORTADOR DEMO 08","IMPORTADOR DEMO 09","IMPORTADOR DEMO 10","IMPORTADOR DEMO 11","IMPORTADOR DEMO 12","IMPORTADOR DEMO 13","IMPORTADOR DEMO 14"];
+// Exportador → recibidores (importadores) registrados en tu hoja de seguimiento.
+// Con un exportador elegido, el filtro Importador solo muestra sus recibidores. Si el exportador no está en este mapa, se muestra la lista completa.
+const ARRIBOS_EXPORTER_IMPORTERS={
+ "EXPORTADORA EJEMPLO A":["IMPORTADOR DEMO 01","IMPORTADOR DEMO 02","IMPORTADOR DEMO 03","IMPORTADOR DEMO 04"],
+ "EXPORTADORA EJEMPLO B":["IMPORTADOR DEMO 05","IMPORTADOR DEMO 06"],
+ "EXPORTADORA EJEMPLO C":["IMPORTADOR DEMO 07"],
+ "PRODUCTOR DEMO 1":["IMPORTADOR DEMO 08","IMPORTADOR DEMO 09","IMPORTADOR DEMO 15"],
+ "PRODUCTOR DEMO 2":["IMPORTADOR DEMO 10","IMPORTADOR DEMO 11"],
+ "PRODUCTOR DEMO 3":["IMPORTADOR DEMO 02","IMPORTADOR DEMO 12"],
+ "PRODUCTOR DEMO 4":[],
+ "PRODUCTOR DEMO 5":["IMPORTADOR DEMO 13"],
+ "GRUPO DEMO / PRODUCTOR DEMO G":["IMPORTADOR DEMO 14"]
+};
+const FRUIT_OPTIONS=[{value:"CHERRY",label:"Cerezas (CHERRY)"},{value:"AVOCADO",label:"Aguacate (AVOCADO)"}];
+const PALETTE=["#ff5d73","#3dd68c","#5b8cff","#f5a524","#c084fc","#22d3ee","#fb7185","#a3e635"];
+const GRAY="#4b5568";
+let D=[],ARRIBOS_CTRS=[],sel={},socio=null,chartVessel=null,chartVariety=null,filterSelects={};
+const fmt=n=>Number(n||0).toLocaleString("es-CL");
+const BOXES_PER_CONT=3500; // cajas Fullcargo por contenedor
+const toCont=boxes=>Math.round(Number(boxes||0)/BOXES_PER_CONT);
+const $=id=>document.getElementById(id);
+function fruitNorm(v){
+ const s=String(v||"").trim().toUpperCase();
+ if(!s) return "";
+ if(/CEREZA|CHERRY/.test(s)) return "CHERRY";
+ if(/AGUACATE|AVOCADO|PALTA/.test(s)) return "AVOCADO";
+ return s;
+}
+function exporterNorm(v){
+ const s=String(v||"").trim();
+ if(!s) return "";
+ if(s===GRUPO_DEMO) return GRUPO_DEMO;
+ const u=s.toUpperCase().replace(/\s+/g," ");
+ return EXPORTER_ALIASES[u]||s;
+}
+function filtered(){
+ return D.filter(r=>F.every(([k])=>{
+  if(k==="exporter"){
+   const exp=exporterNorm(r[k]);
+   if(!ARRIBOS_EXPORTERS.includes(exp)) return false;
+   if(!sel[k]) return true;
+   return exp===sel[k];
+  }
+  if(!sel[k]) return true;
+  if(k==="fruit") return fruitNorm(r.fruit)===sel[k];
+  return String(r[k])===sel[k];
+ }));
+}
+function etaFull(r){return r.eta_fullcargo||r.eta||"—"}
+function etaVf(r){return r.eta_vesselfinder||null}
+function diffClass(h){
+ if(h==null||h==="") return "diff-na";
+ const a=Math.abs(Number(h));
+ if(a<6) return "diff-ok";
+ if(a<24) return "diff-warn";
+ return "diff-bad";
+}
+function fmtDiff(h){
+ if(h==null||h==="") return "—";
+ const n=Number(h);
+ const sign=n>0?"+":"";
+ return sign+n.toFixed(1)+" h";
+}
+function shortEta(v){
+ if(!v) return "—";
+ const s=String(v);
+ return s.length>16?s.slice(0,16).replace("T"," "):s.replace("T"," ");
+}
+function setFilter(key,value){
+ sel[key]=value||"";
+ const s=filterSelects[key];
+ if(s) s.value=value||"";
+ socio=null;
+ render();
+}
+function init(){
+ const box=$("filters");
+ box.innerHTML="";
+ filterSelects={};
+ F.forEach(([k,l])=>{
+  if(k==="fruit"){
+   const lab=document.createElement("label");lab.textContent=l;
+   const s=document.createElement("select");
+   s.innerHTML='<option value="">Todos</option>'+FRUIT_OPTIONS.map(o=>`<option value="${o.value}">${o.label}</option>`).join("");
+   s.value=sel[k]||"";
+   s.onchange=()=>{sel[k]=s.value;render()};
+   lab.appendChild(s);box.appendChild(lab);filterSelects[k]=s;
+   return;
+  }
+  if(k==="exporter"){
+   const lab=document.createElement("label");lab.textContent=l;
+   const s=document.createElement("select");
+   s.innerHTML='<option value="">Todos</option>'+ARRIBOS_EXPORTERS.map(v=>`<option value="${v.replace(/"/g,"&quot;")}">${EXPORTER_LABELS[v]||v}</option>`).join("");
+   s.value=sel[k]||"";
+   s.onchange=()=>{sel[k]=s.value;render()};
+   lab.appendChild(s);box.appendChild(lab);filterSelects[k]=s;
+   return;
+  }
+  if(k==="importer"){
+   const lab=document.createElement("label");lab.textContent=l;
+   const s=document.createElement("select");
+   s.innerHTML='<option value="">Todos</option>'+ARRIBOS_IMPORTERS.map(v=>`<option value="${v.replace(/"/g,"&quot;")}">${v}</option>`).join("");
+   s.value=sel[k]||"";
+   s.onchange=()=>{sel[k]=s.value;render()};
+   lab.appendChild(s);box.appendChild(lab);filterSelects[k]=s;
+   return;
+  }
+  let vals=[...new Set(D.map(r=>String(r[k]||"")))].filter(v=>v && v!=="undefined");
+  // Variedad: real values from data (Fullcargo); drop empty placeholders only if others exist
+  if(k==="variety"){
+   const real=vals.filter(v=>v && v!=="—");
+   vals=real.length?real:vals;
+  }
+  vals.sort((a,b)=>a.localeCompare(b,"es"));
+  const lab=document.createElement("label");lab.textContent=l;
+  const s=document.createElement("select");
+  s.innerHTML='<option value="">Todos</option>'+vals.map(v=>`<option value="${v.replace(/"/g,"&quot;")}">${v}</option>`).join("");
+  s.value=sel[k]||"";
+  s.onchange=()=>{sel[k]=s.value;render()};
+  lab.appendChild(s);box.appendChild(lab);filterSelects[k]=s;
+ });
+ const b=document.createElement("button");b.textContent="Limpiar";
+ b.onclick=()=>{sel={};socio=null;box.querySelectorAll("select").forEach(s=>{s.value=""});render()};
+ box.appendChild(b);
+ render();
+}
+function table(el,head,rows){const tb=document.createElement("tbody");tb.innerHTML=rows;const numCols=new Set([...tb.querySelectorAll("tr")].flatMap(tr=>[...tr.children].map((td,i)=>td.classList.contains("n")?i:-1)).filter(i=>i>=0));el.innerHTML="<tr>"+head.map((h,i)=>`<th${numCols.has(i)?' class="n"':""}>${h}</th>`).join("")+"</tr>"+rows}
+function topExporters(rows,n=8){
+ const g={};
+ rows.forEach(r=>{const e=exporterNorm(r.exporter);g[e]=(g[e]||0)+(r.boxes||0)});
+ return Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k])=>k);
+}
+function colorForExporter(name,top){
+ const i=top.indexOf(name);
+ return i>=0?PALETTE[i%PALETTE.length]:GRAY;
+}
+function destroyCharts(){
+ if(chartVessel){chartVessel.destroy();chartVessel=null}
+ if(chartVariety){chartVariety.destroy();chartVariety=null}
+}
+function clearChartMissing(){
+ document.querySelectorAll(".chart-missing").forEach(el=>el.remove());
+ document.querySelectorAll(".chart-wrap canvas").forEach(c=>{c.style.display=""});
+}
+function showChartMissing(msg){
+ destroyCharts();
+ clearChartMissing();
+ document.querySelectorAll(".chart-wrap").forEach(w=>{
+  const c=w.querySelector("canvas"); if(c) c.style.display="none";
+  const n=document.createElement("div"); n.className="chart-missing"; n.textContent=msg; w.appendChild(n);
+ });
+}
+function showNotice(msg){
+ const n=$("notice"); if(!n) return;
+ n.textContent=msg; n.style.display=msg?"block":"none";
+}
+function safeRenderCharts(d){
+ if(typeof Chart==="undefined"){
+  showChartMissing("Gráficos no disponibles en este navegador. Los datos y tablas se muestran normalmente.");
+  showNotice("No se pudo cargar la librería de gráficos (Chart.js). Los datos, filtros y tablas funcionan igual. Prueba recargar con Ctrl+F5.");
+  return;
+ }
+ try{
+  clearChartMissing();
+  showNotice("");
+  renderCharts(d);
+ }catch(e){
+  console.error("Error dibujando gráficos:",e);
+  showChartMissing("No se pudieron dibujar los gráficos. Los datos y tablas se muestran normalmente.");
+ }
+}
+function renderCharts(d){
+ destroyCharts();
+ const top=topExporters(d,8);
+ // Chart 1: stacked horizontal by vessel (contenedores = boxes/3500)
+ const vessels=[...new Set(d.map(r=>r.vessel))].sort((a,b)=>a.localeCompare(b,"es"));
+ const byVE={};
+ d.forEach(r=>{
+  const key=r.vessel+"||"+exporterNorm(r.exporter);
+  byVE[key]=(byVE[key]||0)+(r.boxes||0);
+ });
+ const exportersAll=[...new Set(d.map(r=>exporterNorm(r.exporter)))];
+ const exportersOrdered=[...top,...exportersAll.filter(e=>!top.includes(e))];
+ const datasets1=exportersOrdered.map(exp=>({
+  label:exp,
+  data:vessels.map(v=>toCont(byVE[v+"||"+exp]||0)),
+  backgroundColor:colorForExporter(exp,top),
+  borderWidth:0,
+  stack:"cont"
+ }));
+ chartVessel=new Chart($("chartVessel"),{
+  type:"bar",
+  data:{labels:vessels,datasets:datasets1},
+  options:{
+   indexAxis:"y",
+   responsive:true,maintainAspectRatio:false,
+   plugins:{
+    legend:{display:true,labels:{color:"#8b93a5",boxWidth:12,font:{size:10}}},
+    tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${fmt(Math.round(ctx.raw))} contenedores`}}
+   },
+   scales:{
+    x:{stacked:true,ticks:{color:"#8b93a5",precision:0,callback:v=>Number.isInteger(v)?v:undefined},grid:{color:"#2a3142"}},
+    y:{stacked:true,ticks:{color:"#c9d0dc"},grid:{display:false}}
+   },
+   onClick:(evt,elems)=>{
+    if(!elems.length) return;
+    const idx=elems[0].index;
+    const vessel=vessels[idx];
+    if(vessel) setFilter("vessel",vessel);
+   }
+  }
+ });
+
+ // Chart 2: containers (boxes) by variety for top exporters — or by vessel when one exporter selected
+ const oneExp=sel.exporter||"";
+ const title=$("chartVarietyTitle");
+ if(oneExp){
+  title.textContent="Contenedores (aproximado)";
+  const rows=d.filter(r=>exporterNorm(r.exporter)===oneExp);
+  const vessels2=[...new Set(rows.map(r=>r.vessel))].sort((a,b)=>a.localeCompare(b,"es"));
+  const varieties=[...new Set(rows.map(r=>r.variety))].sort((a,b)=>a.localeCompare(b,"es"));
+  const byVV={};
+  rows.forEach(r=>{const k=r.vessel+"||"+r.variety;byVV[k]=(byVV[k]||0)+(r.boxes||0)});
+  const datasets2=varieties.map((varName,i)=>({
+   label:varName,
+   data:vessels2.map(v=>toCont(byVV[v+"||"+varName]||0)),
+   backgroundColor:PALETTE[i%PALETTE.length],
+   borderWidth:0,
+   stack:"bx"
+  }));
+  chartVariety=new Chart($("chartVariety"),{
+   type:"bar",
+   data:{labels:vessels2,datasets:datasets2},
+   options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{
+     legend:{labels:{color:"#8b93a5",boxWidth:12,font:{size:10}}},
+     tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${fmt(Math.round(ctx.raw))} contenedores`}}
+    },
+    scales:{
+     x:{stacked:true,ticks:{color:"#c9d0dc"},grid:{display:false}},
+     y:{stacked:true,ticks:{color:"#8b93a5",precision:0,callback:v=>Number.isInteger(v)?v:undefined},grid:{color:"#2a3142"}}
+    },
+    onClick:(evt,elems)=>{
+     if(!elems.length) return;
+     const vessel=vessels2[elems[0].index];
+     if(vessel) setFilter("vessel",vessel);
+    }
+   }
+  });
+ } else {
+  title.textContent="Contenedores (aproximado)";
+  const top8=topExporters(d,8);
+  const varieties=[...new Set(d.filter(r=>top8.includes(exporterNorm(r.exporter))).map(r=>r.variety))].sort((a,b)=>a.localeCompare(b,"es"));
+  const byEV={};
+  d.forEach(r=>{
+   const e=exporterNorm(r.exporter);
+   if(!top8.includes(e)) return;
+   const k=e+"||"+r.variety;
+   byEV[k]=(byEV[k]||0)+(r.boxes||0);
+  });
+  const datasets2=varieties.map((varName,i)=>({
+   label:varName,
+   data:top8.map(e=>toCont(byEV[e+"||"+varName]||0)),
+   backgroundColor:PALETTE[i%PALETTE.length],
+   borderWidth:0,
+   stack:"bx"
+  }));
+  chartVariety=new Chart($("chartVariety"),{
+   type:"bar",
+   data:{labels:top8,datasets:datasets2},
+   options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{
+     legend:{labels:{color:"#8b93a5",boxWidth:12,font:{size:10}}},
+     tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${fmt(Math.round(ctx.raw))} contenedores`}}
+    },
+    scales:{
+     x:{stacked:true,ticks:{color:"#c9d0dc",maxRotation:45,minRotation:0},grid:{display:false}},
+     y:{stacked:true,ticks:{color:"#8b93a5",precision:0,callback:v=>Number.isInteger(v)?v:undefined},grid:{color:"#2a3142"}}
+    },
+    onClick:(evt,elems)=>{
+     if(!elems.length) return;
+     const exp=top8[elems[0].index];
+     if(exp) setFilter("exporter",exp);
+    }
+   }
+  });
+ }
+}
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function todayShanghaiISO(){
+ return new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Shanghai"});
+}
+function parseEtaISO(v){
+ if(v==null||v==="") return null;
+ const s=String(v).trim();
+ let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+ if(m) return m[1]+"-"+m[2]+"-"+m[3];
+ m=s.match(/^(\d{4})[./](\d{2})[./](\d{2})/);
+ if(m) return m[1]+"-"+m[2]+"-"+m[3];
+ m=s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+ if(m) return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
+ return null;
+}
+function dayDiff(fromISO,toISO){
+ const [ay,am,ad]=fromISO.split("-").map(Number);
+ const [by,bm,bd]=toISO.split("-").map(Number);
+ return Math.round((Date.UTC(by,bm-1,bd)-Date.UTC(ay,am-1,ad))/86400000);
+}
+function isChinaHK(dest){
+ const s=String(dest||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
+ if(!s) return false;
+ if(/\b(CHINA|PRC|HONG KONG|HONGKONG|HKG)\b/.test(s) || s==="HK") return true;
+ const ports=["NANSHA","SHANGHAI","SHENZHEN","EZHOU","GUANGZHOU","CANTON","TIANJIN","XINGANG","ZHUHAI","ZHENGZHOU","NINGBO","BEIJING","PEKIN","YANTIAN","SHEKOU","QINGDAO","DALIAN","XIAMEN","YANGSHAN","CHIWAN","HUANGPU","DONGGUAN","FOSHAN","ZHONGSHAN","WUHAN","HANGZHOU","NANJING","QINHUANGDAO","YINGKOU","TAICANG","CHENGDU","CHONGQING","KWAI CHUNG","DACHAN"];
+ return ports.some(p=>s===p || s.includes(p));
+}
+function arrivalName(r){
+ const v=String(r.vessel||"").trim();
+ if(!v || /aereo|aéreo/i.test(v)) return "Aéreo";
+ return v;
+}
+function arribosChinaHK(){
+ return D.filter(r=>ARRIBOS_EXPORTERS.includes(exporterNorm(r.exporter)) && isChinaHK(r.destino));
+}
+const LLEGADAS_GROUPS=[
+ {id:"past",label:"Ya en China"},
+ {id:"d7",label:"Próximos 7 días"},
+ {id:"d14",label:"En 8 a 14 días"},
+ {id:"later",label:"Más adelante"},
+ {id:"none",label:"Sin ETA"}
+];
+// ETA mostrada en Llegadas (regla del 9-dic-2026): 1) VesselFinder si es usable (Sur de China/Shanghai,
+// o el mismo puerto que el destino de la nave, y no pasada); 2) si no, ETA de la hoja ARRIBOS 2026-27;
+// 3) si la nave no está en ARRIBOS 26-27 (o ARRIBOS no tiene ETA), Fullcargo.
+// Los campos originales eta / eta_fullcargo / eta_vesselfinder no se modifican.
+const VF_SOUTH_SHANGHAI=["NANSHA","SHENZHEN","YANTIAN","SHEKOU","GUANGZHOU","HONG KONG","HONGKONG","SHANGHAI","YANGSHAN","CNYSH","CNYSA"];
+const VF_OTHER_CHINA=["TIANJIN","XINGANG","QINGDAO","NINGBO","XIAMEN","CNXMN","DALIAN","EZHOU","ZHUHAI","ZHENGZHOU","BEIJING","LIUHENG","ZHOUSHAN","CNZOS","TAICANG"];
+const normName=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+function vfPortClass(port,destinos){
+ const p=String(port||"").toUpperCase();
+ if(!p) return "unknown";
+ if(/MEXICO|MÉXICO/.test(p)) return "non_china";
+ if(VF_SOUTH_SHANGHAI.some(k=>p.includes(k))) return "south_shanghai";
+ if(VF_OTHER_CHINA.some(k=>p.includes(k)) || p.includes("CHINA")){
+  for(const d of destinos){
+   const dn=normName(d);
+   if(dn && (normName(p).includes(dn) || (dn.includes("TIANJIN") && p.includes("XINGANG")))) return "same_as_destino";
+  }
+  return "other_china";
+ }
+ return "non_china";
+}
+function etaDisplay(r,today,vesselDestinos){
+ const vfISO=parseEtaISO(r.eta_vesselfinder);
+ if(vfISO && vfISO>=today){
+  const cls=vfPortClass(r.eta_vesselfinder_port,vesselDestinos||[r.destino]);
+  if(cls==="south_shanghai"||cls==="same_as_destino") return {iso:vfISO,source:"VesselFinder",detail:r.eta_vesselfinder_port||""};
+ }
+ if(r.in_arribos_sheet && r.eta_arribos){
+  const a=parseEtaISO(r.eta_arribos);
+  if(a) return {iso:a,source:"ARRIBOS",detail:""};
+ }
+ return {iso:parseEtaISO(r.eta_fullcargo||r.eta),source:"Fullcargo",detail:""};
+}
+const ETA_SRC_SHORT={VesselFinder:"VF",ARRIBOS:"ARRIBOS","Fullcargo":"Fullcargo"};
+function renderLlegadas(){
+ const el=$("llegadas");
+ if(!el) return;
+ const today=todayShanghaiISO();
+ const base=arribosChinaHK();
+ const vesselDest={};
+ base.forEach(r=>{const k=normName(arrivalName(r));(vesselDest[k]=vesselDest[k]||new Set()).add(r.destino)});
+ const items={};
+ base.forEach(r=>{
+  const name=arrivalName(r);
+  const ed=etaDisplay(r,today,[...(vesselDest[normName(name)]||[])]);
+  const key=name+"||"+String(ed.iso??"");
+  if(!items[key]) items[key]={name,eta:ed.iso,src:ed.source,detail:ed.detail,boxes:0,dest:new Set()};
+  items[key].boxes+=(r.boxes||0);
+  if(r.destino) items[key].dest.add(r.destino);
+ });
+ const groups={past:[],d7:[],d14:[],later:[],none:[]};
+ Object.values(items).forEach(it=>{
+  it.cont=toCont(it.boxes);
+  it.destinos=[...it.dest].sort((a,b)=>a.localeCompare(b,"es"));
+  it.iso=it.eta;
+  if(!it.iso){groups.none.push(it);return;}
+  const d=dayDiff(today,it.iso);
+  if(d<0) groups.past.push(it);
+  else if(d<=7) groups.d7.push(it);
+  else if(d<=14) groups.d14.push(it);
+  else groups.later.push(it);
+ });
+ const sortItem=(a,b)=>(a.iso||"9999").localeCompare(b.iso||"9999")||a.name.localeCompare(b.name,"es")||a.destinos.join().localeCompare(b.destinos.join(),"es");
+ Object.values(groups).forEach(arr=>arr.sort(sortItem));
+ const fmtEta=iso=>{
+  if(!iso) return "—";
+  const [y,m,d]=iso.split("-");
+  return d+"-"+m+"-"+y;
+ };
+ el.innerHTML=`<h2>Llegadas a China y Hong Kong</h2>
+  <p class="hint">Solo exportadores ARRIBOS · ETA: VesselFinder; si no hay, ARRIBOS 2026-27; naves que no están en ARRIBOS 26-27: Fullcargo · cont. = cajas ÷ 3.500, redondeado por nave o aéreo · no depende de los filtros</p>
+  <div class="llegadas-groups">${LLEGADAS_GROUPS.map(g=>{
+   const arr=groups[g.id];
+   const cont=arr.reduce((a,it)=>a+it.cont,0);
+   const list=arr.length
+    ?`<ul>${arr.map(it=>`<li><span><b>${esc(it.name)}</b></span><span class="meta">${esc(it.destinos.join(", "))} · ${fmtEta(it.iso)} <span class="eta-src eta-src-${esc(String(it.src).toLowerCase())}" title="${esc(it.src+(it.detail?" · "+it.detail:""))}">${esc(ETA_SRC_SHORT[it.src]||it.src)}</span> · ${fmt(it.cont)} cont.</span></li>`).join("")}</ul>`
+    :`<div class="llegada-empty">Ninguna</div>`;
+   return `<div class="llegada-group"><div class="llegada-head"><b>${g.label}</b><span>${arr.length} ${arr.length===1?"llegada":"llegadas"} · ${fmt(cont)} cont. aprox.</span></div>${list}</div>`;
+  }).join("")}</div>`;
+}
+function importerNorm(v){
+ const s=String(v||"").trim();
+ if(!s||s==="—") return "—";
+ const u=s.toUpperCase().replace(/\s+/g," ");
+ const aliases={
+  // Nombre largo (como viene en la fuente) → nombre corto mostrado
+  "IMPORTADOR DEMO 10 FRUIT TECHNOLOGIES CORPORATION LIMITED":"IMPORTADOR DEMO 10",
+  "IMPORTADOR DEMO 07 FRUIT COMPANY LTD":"IMPORTADOR DEMO 07",
+  "IMPORTADOR DEMO 15 IMPORT&EXPORT CO.,LTD":"IMPORTADOR DEMO 15",
+  "IMPORTADOR DEMO 15 IMPORT&EXPORT CO., LTD":"IMPORTADOR DEMO 15"
+ };
+ if(aliases[u]) return aliases[u];
+ for(const name of ARRIBOS_IMPORTERS.concat(["IMPORTADOR DEMO 15"])){
+  if(u===name||u.startsWith(name)) return name;
+ }
+ return u;
+}
+function isInspectedStatus(status){
+ const s=String(status||"").trim().toUpperCase();
+ if(!s) return false;
+ if(/NO\s*INSPECCION/.test(s)||s==="NO"||s==="PENDIENTE"||s==="PENDING") return false;
+ if(s==="INSPECCIONADO"||s==="INSPECTED"||/^INSPECT/.test(s)) return true;
+ return false;
+}
+function filteredArribosCtrs(){
+ return ARRIBOS_CTRS.filter(r=>{
+  if(sel.exporter){
+   const exp=exporterNorm(r.exporter);
+   if(exp!==sel.exporter) return false;
+  } else {
+   // still only known ARRIBOS exporters (incl. alias de GRUPO_DEMO)
+   if(!ARRIBOS_EXPORTERS.includes(exporterNorm(r.exporter))) return false;
+  }
+  if(sel.importer){
+   if(importerNorm(r.importer)!==sel.importer) return false;
+  }
+  if(sel.fruit){
+   if(fruitNorm(r.fruit)!==sel.fruit) return false;
+  }
+  if(sel.vessel){
+   const v=String(r.vessel||"").trim();
+   const sv=String(sel.vessel||"").trim();
+   if(v!==sv && !( /a[eé]reo/i.test(sv) && /air|a[eé]reo/i.test(v) )) return false;
+  }
+  if(sel.destino){
+   if(String(r.destino||"").toUpperCase()!==String(sel.destino).toUpperCase()) return false;
+  }
+  return true;
+ });
+}
+function renderPorCliente(){
+ const el=$("porCliente");
+ if(!el) return;
+ const rows=filteredArribosCtrs();
+ const g={};
+ rows.forEach(r=>{
+  const k=importerNorm(r.importer);
+  if(!g[k]) g[k]={total:0,insp:0,pend:0};
+  g[k].total++;
+  if(r.inspected || isInspectedStatus(r.status)) g[k].insp++;
+  else g[k].pend++;
+ });
+ // Always show the 14 ARRIBOS importers (even at 0) when no importer filter
+ const names=sel.importer
+  ? [sel.importer]
+  : [...ARRIBOS_IMPORTERS, ...Object.keys(g).filter(k=>k!=="—"&&!ARRIBOS_IMPORTERS.includes(k))].filter((v,i,a)=>a.indexOf(v)===i);
+ const ordered=names.map(k=>({k, ...(g[k]||{total:0,insp:0,pend:0})}))
+  .sort((a,b)=>b.total-a.total||a.k.localeCompare(b.k,"es"));
+ // also show "—" if present
+ if(!sel.importer && g["—"]) ordered.push({k:"—",...g["—"]});
+ table(el,
+  ["Cliente (importador)","Contenedores","Inspeccionados","Pendientes"],
+  ordered.map(v=>`<tr class="r" data-imp="${v.k}">
+    <td>${v.k}</td>
+    <td class="n">${fmt(v.total)}</td>
+    <td class="n"><span class="insp-ok insp-pill">${fmt(v.insp)}</span></td>
+    <td class="n"><span class="insp-pend insp-pill">${fmt(v.pend)}</span></td>
+  </tr>`).join("")
+ );
+ el.querySelectorAll("tr.r").forEach(tr=>tr.onclick=()=>{
+  const imp=tr.getAttribute("data-imp");
+  if(imp && imp!=="—") setFilter("importer",imp);
+ });
+}
+// --- Filtro Importador dependiente del Exportador (según ARRIBOS 2026-27) ---
+function pairAllowed(exp,imp){
+ return (ARRIBOS_EXPORTER_IMPORTERS[exp]||[]).includes(imp);
+}
+// Recibidores del filtro Importador: con Exportador = Todos, la lista de siempre; con un exportador elegido, solo sus recibidores ARRIBOS.
+// Si el exportador no está en ARRIBOS (p.ej. EXPORTADORA DEMO H SPA), se mantiene la lista completa.
+function importerOptions(){
+ const exp=sel.exporter||"";
+ if(!exp || !(exp in ARRIBOS_EXPORTER_IMPORTERS)) return ARRIBOS_IMPORTERS.slice();
+ const mine=ARRIBOS_EXPORTER_IMPORTERS[exp]||[];
+ const known=ARRIBOS_IMPORTERS.filter(v=>mine.includes(v));
+ const extra=mine.filter(v=>!ARRIBOS_IMPORTERS.includes(v));
+ return known.concat(extra);
+}
+function fillSelect(s,values,labelFn){
+ s.innerHTML='<option value="">Todos</option>'+values.map(v=>`<option value="${esc(v)}">${esc(labelFn?labelFn(v):v)}</option>`).join("");
+}
+function syncDependentFilters(){
+ const exp=sel.exporter||"", imp=sel.importer||"";
+ if(exp && imp && (exp in ARRIBOS_EXPORTER_IMPORTERS) && !pairAllowed(exp,imp)){
+  // El recibidor elegido ya no corresponde al exportador: vuelve a "Todos".
+  sel.importer="";
+ }
+ const si=filterSelects.importer;
+ if(si){ fillSelect(si,importerOptions()); si.value=sel.importer||""; }
+}
+function render(){
+ syncDependentFilters();
+ const d=filtered(),bx=d.reduce((a,r)=>a+(r.boxes||0),0),cont=toCont(bx);
+ const c=[["Contenedores",fmt(cont)],["Cajas",fmt(bx)],["Exportadores con carga",new Set(d.map(r=>exporterNorm(r.exporter))).size],["Naves",new Set(d.map(r=>r.vessel)).size],["Envíos",d.length]];
+ $("cards").innerHTML=c.map(([l,v])=>`<div class="card"><b>${v}</b><span>${l}</span></div>`).join("");
+ try{ renderLlegadas(); }catch(e){ console.error("Error en Llegadas:",e); }
+ safeRenderCharts(d);
+ const g={};d.forEach(r=>{const e=exporterNorm(r.exporter);(g[e]??={bx:0,n:0,cont:0});g[e].bx+=r.boxes||0;g[e].n++});
+ Object.values(g).forEach(v=>{v.cont=toCont(v.bx)});
+ table($("porSocio"),["Exportador","Envíos","Cajas","Cont."],Object.entries(g).sort((a,b)=>b[1].cont-a[1].cont||b[1].bx-a[1].bx).map(([k,v])=>`<tr class="r" data-s="${k}"><td>${k}</td><td class="n">${v.n}</td><td class="n">${fmt(v.bx)}</td><td class="n">${fmt(v.cont)}</td></tr>`).join(""));
+ $("porSocio").querySelectorAll("tr.r").forEach(tr=>tr.onclick=()=>{socio=tr.getAttribute("data-s");render()});
+ renderPorCliente();
+ const fi=$("ficha");
+ if(socio){
+  fi.style.display="block";
+  const ds=d.filter(r=>exporterNorm(r.exporter)===socio);
+  const dsBx=ds.reduce((a,r)=>a+(r.boxes||0),0);
+  fi.innerHTML=`<b>${socio}</b><br>
+   ${fmt(toCont(dsBx))} contenedores · ${fmt(dsBx)} cajas · ${new Set(ds.map(r=>r.vessel)).size} naves<br>
+   ${ds.map(r=>{
+     const dh=r.diferencia_horas;
+     const cls=diffClass(dh);
+     return `<div style="margin:6px 0">${etaFull(r)} — <b>${r.vessel}</b> → ${r.destino} (${r.variety}, ${fmt(r.boxes)} cajas · ${fmt(toCont(r.boxes))} cont.)
+       <div class="eta-meta">Fullcargo: ${shortEta(etaFull(r))} · VesselFinder: ${shortEta(etaVf(r))} · <span class="${cls}">Δ ${fmtDiff(dh)}</span>${r.last_check?` · check ${shortEta(r.last_check)}`:""}</div></div>`;
+   }).join("")}`;
+ } else fi.style.display="none";
+ table($("detalle"),
+  ["Barco","Destino","ETA Fullcargo","ETA VF","Δ ETA h","Sem.","Exportador","Importador","Variedad","Cajas","Cont.","Status"],
+  d.map(r=>{
+   const dh=r.diferencia_horas;const cls=diffClass(dh);
+   const insp=r.inspected===true||isInspectedStatus(r.status);
+   const st=r.status?esc(r.status):(insp?"INSPECCIONADO":"—");
+   const stCls=insp?"insp-ok":(r.status?"insp-pend":"");
+   return `<tr>
+    <td>${r.vessel}</td><td>${r.destino}</td>
+    <td>${shortEta(etaFull(r))}</td>
+    <td>${shortEta(etaVf(r))}</td>
+    <td class="n ${cls}">${fmtDiff(dh)}</td>
+    <td>${r.week}</td><td>${exporterNorm(r.exporter)}</td><td>${r.importer}</td><td>${r.variety}</td>
+    <td class="n">${fmt(r.boxes)}</td><td class="n">${fmt(toCont(r.boxes))}</td>
+    <td class="${stCls}">${st}</td></tr>`;
+  }).join("")
+ );
+}
+function downloadXLS(){
+  if(typeof XLSX==="undefined"){alert('No se pudo cargar la librería de Excel (XLSX). Recarga la página con Ctrl+F5 e inténtalo de nuevo.');return;}
+  const d=filtered();
+  if(!d.length){alert('Sin datos');return;}
+  const ws=XLSX.utils.json_to_sheet(d.map(r=>({Barco:r.vessel,Destino:r.destino,ETA:r.eta,Exportador:exporterNorm(r.exporter),Importador:r.importer,Fruta:r.fruit,Variedad:r.variety,Cajas:r.boxes,Contenedores:toCont(r.boxes),Status:r.status||'',Semana:r.week})));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Envios');
+  XLSX.writeFile(wb,'exportadores_filtrados.xlsx');
+}
+const NOCACHE={cache:"no-store"};
+const bust=()=>"?v="+Date.now();
+Promise.all([
+ fetch("./data.json"+bust(),NOCACHE).then(r=>{if(!r.ok) throw new Error("HTTP "+r.status+" al leer data.json");return r.json();}),
+ fetch("./arribos_ctrs.json"+bust(),NOCACHE).then(r=>r.json()).catch(()=>({ctrs:[]}))
+]).then(([j,a])=>{
+ D=j;
+ ARRIBOS_CTRS=Array.isArray(a)?a:(a.ctrs||[]);
+ try{
+  init();
+ }catch(e){
+  console.error("Error mostrando datos:",e);
+  document.body.insertAdjacentHTML("beforeend",`<p style="color:#ff5d73">Error mostrando datos: ${esc(String(e))}</p>`);
+ }
+}).catch(e=>{
+ document.body.insertAdjacentHTML("beforeend",`<p style="color:#ff5d73">Error cargando data.json: ${esc(String(e))}</p>`);
+});
+</script>
+</body>
+</html>
